@@ -17,6 +17,10 @@ class Settings(BaseSettings):
     # PostgreSQL
     DATABASE_URL: str
 
+    # Groq AI
+    GROQ_API_KEY: str
+    GROQ_MODEL: str = "openai/gpt-oss-120b"
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8-sig",

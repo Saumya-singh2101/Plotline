@@ -8,6 +8,7 @@ from app.api.routes.health import router as health_router
 from app.api.routes.auth import router as auth_router
 from app.api.routes.stories import router as story_router
 from app.api.routes.chapters import router as chapter_router
+from app.api.routes.analysis import router as analysis_router
 
 
 app = FastAPI(
@@ -22,6 +23,7 @@ app.include_router(health_router, prefix="/api/v1")
 app.include_router(auth_router, prefix="/api/v1")
 app.include_router(story_router, prefix="/api/v1")
 app.include_router(chapter_router, prefix="/api/v1")
+app.include_router(analysis_router, prefix="/api/v1")
 
 
 @app.get("/")
