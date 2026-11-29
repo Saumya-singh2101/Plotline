@@ -10,15 +10,9 @@ from app.config import settings
 
 from app.services.chapter_service import ChapterService
 
-from app.services.extraction_service import (
-    CharacterExtractionService
-)
-
-from app.services.relationship_service import (
-    RelationshipExtractionService
-)
-
 from app.schemas.analysis import ChapterAnalysisResponse
+
+from app.workflows.analysis_graph import analysis_graph
 
 
 logger = logging.getLogger(__name__)
@@ -32,6 +26,8 @@ class AnalysisService:
         chapter_id: UUID,
         user_id: UUID
     ) -> ChapterAnalysisResponse:
+
+        # Stage 1: Retrieve authorized chapter
 
         chapter = ChapterService.get_chapter(
             db,
@@ -60,100 +56,100 @@ class AnalysisService:
                 detail="Chapter revision is inconsistent"
             )
 
+        # Stage 2: Capture revision snapshot
+
         story_id = chapter.story_id
         chapter_number = chapter.chapter_number
         revision_id = latest_revision.revision_id
         chapter_content = latest_revision.content
 
-        # Release database transaction before AI inference
+        # Release database transaction
+
         db.rollback()
 
-        pipeline_start = time.perf_counter()
+        # Stage 3: Execute LangGraph workflow
 
-        # Stage 1: Character extraction
+        start_time = time.perf_counter()
 
-        character_start = time.perf_counter()
+        logger.info(
+            "Starting LangGraph analysis for chapter %s",
+            chapter_id
+        )
 
-        character_result = (
-            CharacterExtractionService.extract_characters(
-                chapter_content
+        result = analysis_graph.invoke(
+            {
+                "chapter_content": chapter_content
+            },
+            config={
+                "max_concurrency": 2
+            }
+        )
+
+        total_time = time.perf_counter() - start_time
+
+        # Stage 4: Verify workflow completion
+
+        if result.get("status") != "completed":
+            raise RuntimeError(
+                "LangGraph workflow did not complete"
             )
-        )
 
-        character_time = (
-            time.perf_counter() - character_start
-        )
+        character_result = result["character_result"]
 
-        # Stage 2: Entity and relationship extraction
+        relationship_result = result["relationship_result"]
 
-        relationship_start = time.perf_counter()
+        resolution_result = result["resolution_result"]
 
-        relationship_result = (
-            RelationshipExtractionService.extract_relationships(
-                chapter_content
-            )
-        )
-
-        relationship_time = (
-            time.perf_counter() - relationship_start
-        )
-
-        # Stage 3: Combine warnings
-
-        warnings = [
-            f"Character extraction: {warning}"
-            for warning in character_result.warnings
+        reconciled_relationships = result[
+            "reconciled_relationships"
         ]
-
-        warnings.extend(
-            f"Relationship extraction: {warning}"
-            for warning in relationship_result.warnings
-        )
-
-        total_time = (
-            time.perf_counter() - pipeline_start
-        )
 
         logger.info(
             "Chapter analysis completed: "
-            "%d characters, %d entities, "
+            "%d characters, %d resolved entities, "
             "%d relationships in %.2f seconds",
-            len(character_result.characters),
-            len(relationship_result.entities),
-            len(relationship_result.relationships),
+            result["character_count"],
+            result["entity_count"],
+            result["relationship_count"],
             total_time
         )
 
+        # Stage 5: Construct final API response
+
         return ChapterAnalysisResponse(
+
             story_id=story_id,
+
             chapter_id=chapter_id,
+
             chapter_number=chapter_number,
+
             revision_id=revision_id,
 
-            character_count=len(
-                character_result.characters
-            ),
+            character_count=result["character_count"],
 
-            entity_count=len(
-                relationship_result.entities
-            ),
+            entity_count=result["entity_count"],
 
-            relationship_count=len(
-                relationship_result.relationships
-            ),
+            relationship_count=result["relationship_count"],
 
             characters=character_result.characters,
 
             entities=relationship_result.entities,
 
-            relationships=relationship_result.relationships,
+            relationships=reconciled_relationships,
 
-            character_extraction_seconds=round(
-                character_time, 3
+            entity_resolution=resolution_result,
+
+            character_extraction_seconds=(
+                result["character_extraction_seconds"]
             ),
 
-            relationship_extraction_seconds=round(
-                relationship_time, 3
+            relationship_extraction_seconds=(
+                result["relationship_extraction_seconds"]
+            ),
+
+            entity_resolution_seconds=(
+                result["entity_resolution_seconds"]
             ),
 
             processing_time_seconds=round(
@@ -162,5 +158,5 @@ class AnalysisService:
 
             model_used=settings.GROQ_MODEL,
 
-            warnings=warnings
+            warnings=result["warnings"]
         )
