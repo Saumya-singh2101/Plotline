@@ -5,6 +5,7 @@ from app.config import settings
 import app.models
 
 from app.api.routes.health import router as health_router
+from app.api.routes.graph import router as graph_router
 from app.api.routes.auth import router as auth_router
 from app.api.routes.stories import router as story_router
 from app.api.routes.chapters import router as chapter_router
@@ -33,3 +34,7 @@ async def root():
         "tagline": "Imagine it. Write it. Visualize it. Explore it.",
         "docs": "/docs"
     }
+app.include_router(
+    graph_router,
+    prefix="/api/v1"
+)

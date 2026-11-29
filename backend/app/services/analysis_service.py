@@ -2,6 +2,9 @@ import time
 import logging
 
 from uuid import UUID
+from app.services.graph_persistence_service import (
+    GraphPersistenceService
+)
 
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
@@ -116,7 +119,7 @@ class AnalysisService:
 
         # Stage 5: Construct final API response
 
-        return ChapterAnalysisResponse(
+        analysis = ChapterAnalysisResponse(
 
             story_id=story_id,
 
@@ -160,3 +163,10 @@ class AnalysisService:
 
             warnings=result["warnings"]
         )
+
+        GraphPersistenceService.persist_analysis(
+            analysis=analysis,
+            user_id=user_id
+        )
+
+        return analysis

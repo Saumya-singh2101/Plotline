@@ -4,6 +4,13 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
 
+        # Neo4j Configuration
+
+    NEO4J_URI: str
+    NEO4J_USERNAME: str = "neo4j"
+    NEO4J_PASSWORD: str
+    NEO4J_DATABASE: str = "neo4j"
+
     # Application
     APP_NAME: str = "Plotline"
     APP_VERSION: str = "0.1.0"
