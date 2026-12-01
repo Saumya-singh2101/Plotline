@@ -1,4 +1,4 @@
-from fastapi import HTTPException
+﻿from fastapi import HTTPException
 from fastapi import status
 
 from app.database.supabase import get_supabase
@@ -23,11 +23,19 @@ class AuthService:
                 "password": data.password
             })
 
-        except Exception:
+        except Exception as exc:
+            import logging
+            logging.getLogger(__name__).error(
+                "Supabase registration failed: type=%s code=%s status=%s",
+                type(exc).__name__,
+                getattr(exc, "code", None),
+                getattr(exc, "status", None),
+            )
+
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Registration failed"
-            )
+            ) from exc
 
         if response.user is None:
             raise HTTPException(

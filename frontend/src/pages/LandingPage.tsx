@@ -1,3 +1,4 @@
+﻿import FeatureCard3D from '../components/FeatureCard3D'
 import {
   ArrowUpRight,
   ArrowRight,
@@ -179,7 +180,7 @@ function WorldVisualization() {
 
       <div className="visual-caption">
         <span className="status-dot" />
-        Narrative intelligence — concept visualization
+        Narrative intelligence â€” concept visualization
       </div>
     </div>
   )
@@ -308,29 +309,22 @@ export default function LandingPage() {
           </p>
 
           <div className="feature-grid">
-            {features.map((feature) => {
-              const Icon = feature.icon
+  {features.map((feature, index) => {
+    const Icon = feature.icon
 
-              return (
-                <article
-                  className="feature-card"
-                  key={feature.number}
-                >
-                  <div className="feature-top">
-                    <Icon
-                      size={25}
-                      strokeWidth={1.5}
-                    />
-                    <span>{feature.number}</span>
-                  </div>
-
-                  <h3>{feature.title}</h3>
-                  <p>{feature.description}</p>
-                </article>
-              )
-            })}
-          </div>
-        </section>
+    return (
+      <FeatureCard3D
+        key={feature.number}
+        icon={<Icon size={34} />}
+        number={feature.number}
+        title={feature.title}
+        description={feature.description}
+        index={index}
+      />
+    )
+  })}
+</div>
+</section>
 
         <section className="closing-section">
           <div className="eyebrow">

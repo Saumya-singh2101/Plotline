@@ -1,10 +1,7 @@
-import time
+﻿import time
 import logging
 
 from uuid import UUID
-from app.services.graph_persistence_service import (
-    GraphPersistenceService
-)
 
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
@@ -12,6 +9,10 @@ from sqlalchemy.orm import Session
 from app.config import settings
 
 from app.services.chapter_service import ChapterService
+
+from app.services.analysis_persistence_service import (
+    AnalysisPersistenceService
+)
 
 from app.schemas.analysis import ChapterAnalysisResponse
 
@@ -164,9 +165,29 @@ class AnalysisService:
             warnings=result["warnings"]
         )
 
-        GraphPersistenceService.persist_analysis(
+        # Stage 6: Persist graph and semantic memory
+
+        index_result = AnalysisPersistenceService.persist(
             analysis=analysis,
-            user_id=user_id
+            user_id=user_id,
+            content=chapter_content
+        )
+
+        # Stage 7: Attach semantic memory status
+
+        analysis.semantic_memory = index_result.model_dump()
+
+        if index_result.warning:
+            analysis.warnings.append(
+                index_result.warning
+            )
+
+        logger.info(
+            "Chapter persistence completed: "
+            "chapter=%s revision=%s semantic_memory=%s",
+            chapter_id,
+            revision_id,
+            index_result.status
         )
 
         return analysis

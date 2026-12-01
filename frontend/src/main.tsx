@@ -1,6 +1,10 @@
-import { StrictMode } from 'react'
+﻿import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+
 import './index.css'
+import './visual-upgrades.css'
+import './feature-3d.css'
+
 import App from './App.tsx'
 
 createRoot(document.getElementById('root')!).render(

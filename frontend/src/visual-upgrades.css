@@ -1,0 +1,264 @@
+﻿@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap');
+
+:root {
+  font-family: 'Outfit', sans-serif;
+  --heading-font: 'Space Grotesk', sans-serif;
+}
+
+body {
+  font-family: 'Outfit', sans-serif;
+}
+
+.brand {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  letter-spacing: -1.8px;
+}
+
+.hero-copy h1 {
+  font-family: var(--heading-font);
+  font-weight: 600;
+  font-size: clamp(48px, 6.8vw, 104px);
+  letter-spacing: -0.065em;
+  line-height: 1.04;
+}
+
+.hero-copy h1 em,
+.features-section h2 em,
+.closing-section h2 em {
+  font-style: normal;
+  font-weight: inherit;
+
+  background: linear-gradient(
+    110deg,
+    #f5eaff,
+    #c084fc,
+    #818cf8,
+    #c084fc,
+    #f5eaff
+  );
+
+  background-size: 300% 300%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+
+  animation: gradientFlow 8s ease infinite;
+}
+
+.landing-nav {
+  background: rgba(9, 9, 15, 0.85);
+  backdrop-filter: blur(20px);
+}
+
+.hero-section {
+  position: relative;
+  isolation: isolate;
+}
+
+.hero-section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+
+  background-image:
+    linear-gradient(
+      rgba(180, 154, 233, 0.025) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      rgba(180, 154, 233, 0.025) 1px,
+      transparent 1px
+    );
+
+  background-size: 50px 50px;
+
+  mask-image: radial-gradient(
+    ellipse at center,
+    black,
+    transparent 80%
+  );
+}
+
+.hero-description {
+  font-size: 17px;
+  font-weight: 300;
+  line-height: 1.8;
+}
+
+.primary-button {
+  position: relative;
+  overflow: hidden;
+
+  background: linear-gradient(
+    120deg,
+    #e9d5ff,
+    #b49ae9
+  );
+
+  box-shadow: 0 4px 25px rgba(167, 139, 250, 0.12);
+
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.primary-button:hover {
+  background: linear-gradient(
+    120deg,
+    #f3e8ff,
+    #c4b5fd
+  );
+
+  transform: translateY(-3px);
+  box-shadow: 0 8px 35px rgba(167, 139, 250, 0.3);
+}
+
+.primary-button:active {
+  transform: scale(0.97);
+}
+
+.primary-button svg {
+  transition: transform 0.3s ease;
+}
+
+.primary-button:hover svg {
+  transform: translate(3px, -3px);
+}
+
+.world-visualization {
+  animation: floatingWorld 7s ease-in-out infinite;
+}
+
+.world-glow {
+  animation: breathingGlow 6s ease-in-out infinite;
+}
+
+.feature-card {
+  position: relative;
+  overflow: hidden;
+
+  transition:
+    transform 0.35s ease,
+    border-color 0.35s ease,
+    box-shadow 0.35s ease;
+}
+
+.feature-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+
+  background: radial-gradient(
+    circle at top right,
+    rgba(139, 92, 246, 0.13),
+    transparent 65%
+  );
+
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+
+.feature-card:hover::before {
+  opacity: 1;
+}
+
+.feature-card:hover {
+  transform: translateY(-8px);
+  border-color: #8b5cf6;
+  box-shadow: 0 16px 50px rgba(0, 0, 0, 0.3);
+}
+
+.feature-top svg {
+  transition: transform 0.35s ease;
+}
+
+.feature-card:hover .feature-top svg {
+  transform: scale(1.18) rotate(-8deg);
+}
+
+.features-section h2,
+.closing-section h2 {
+  font-family: var(--heading-font);
+  font-weight: 600;
+  letter-spacing: -0.05em;
+}
+
+.technology-names span {
+  transition:
+    color 0.3s ease,
+    transform 0.3s ease;
+}
+
+.technology-names span:hover {
+  color: #ddd6fe;
+  transform: translateY(-3px);
+}
+
+.status-dot {
+  animation: statusPulse 2s ease-in-out infinite;
+}
+
+:where(a, button, input, textarea):focus-visible {
+  outline: 2px solid #c4b5fd;
+  outline-offset: 4px;
+}
+
+@keyframes gradientFlow {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes floatingWorld {
+  0%, 100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes breathingGlow {
+  0%, 100% {
+    opacity: 0.1;
+  }
+
+  50% {
+    opacity: 0.24;
+  }
+}
+
+@keyframes statusPulse {
+  0%, 100% {
+    box-shadow: 0 0 5px #a78bfa;
+  }
+
+  50% {
+    box-shadow: 0 0 18px #a78bfa;
+  }
+}
+
+@media (max-width: 550px) {
+  .hero-copy h1 {
+    font-size: clamp(40px, 11vw, 58px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

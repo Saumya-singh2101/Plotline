@@ -1,90 +1,44 @@
-﻿import {
-  BrowserRouter,
-  Routes,
-  Route,
-  Navigate,
-} from 'react-router-dom'
-
-import type { ReactNode } from 'react'
-
-import LandingPage from './pages/LandingPage'
-import AuthPage from './pages/AuthPage'
-import DashboardPage from './pages/DashboardPage'
-
-import { useAuthStore } from './store/authStore'
-
-interface RouteProps {
-  children: ReactNode
-}
-
-function ProtectedRoute({ children }: RouteProps) {
-  const isAuthenticated = useAuthStore(
-    (state) => state.isAuthenticated
-  )
-
-  if (!isAuthenticated) {
-    return <Navigate to="/login" replace />
-  }
-
-  return <>{children}</>
-}
-
-function GuestRoute({ children }: RouteProps) {
-  const isAuthenticated = useAuthStore(
-    (state) => state.isAuthenticated
-  )
-
-  if (isAuthenticated) {
-    return <Navigate to="/dashboard" replace />
-  }
-
-  return <>{children}</>
-}
+﻿import { Sparkles, BookOpen } from 'lucide-react'
+import { motion } from 'framer-motion'
 
 function App() {
   return (
-    <BrowserRouter>
-      <Routes>
+    <main className="min-h-screen flex items-center justify-center bg-[#09090b] px-6">
 
-        <Route
-          path="/"
-          element={<LandingPage />}
-        />
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.7 }}
+        className="text-center"
+      >
 
-        <Route
-          path="/login"
-          element={
-            <GuestRoute>
-              <AuthPage key="login" mode="login" />
-            </GuestRoute>
-          }
-        />
+        <div className="mx-auto mb-8 flex h-20 w-20 items-center justify-center rounded-3xl border border-violet-500/30 bg-violet-500/10">
+          <BookOpen size={36} className="text-violet-400" />
+        </div>
 
-        <Route
-          path="/register"
-          element={
-            <GuestRoute>
-              <AuthPage key="register" mode="register" />
-            </GuestRoute>
-          }
-        />
+        <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-violet-500/20 bg-violet-500/10 px-4 py-2 text-sm text-violet-300">
+          <Sparkles size={14} />
+          AI-Powered Story Intelligence
+        </div>
 
-        <Route
-          path="/dashboard"
-          element={
-            <ProtectedRoute>
-              <DashboardPage />
-            </ProtectedRoute>
-          }
-        />
+        <h1 className="text-6xl font-bold tracking-tight md:text-8xl">
+          PLOT<span className="text-violet-500">LINE</span>
+        </h1>
 
-        <Route
-          path="*"
-          element={<Navigate to="/" replace />}
-        />
+        <p className="mt-6 text-lg text-zinc-400">
+          Imagine it. Write it. Visualize it. Explore it.
+        </p>
 
-      </Routes>
-    </BrowserRouter>
+        <div className="mt-10 inline-flex items-center gap-3 rounded-xl border border-zinc-800 bg-zinc-900 px-6 py-4">
+          <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
+          <span className="text-sm text-zinc-300">
+            Frontend initialized successfully
+          </span>
+        </div>
+
+      </motion.div>
+
+    </main>
   )
 }
 

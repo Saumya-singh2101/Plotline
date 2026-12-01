@@ -1,4 +1,4 @@
-from uuid import UUID
+﻿from uuid import UUID
 
 from pydantic import BaseModel
 
@@ -15,6 +15,8 @@ from app.schemas.entity_resolution import (
 
 
 class ChapterAnalysisResponse(BaseModel):
+    semantic_memory: dict | None = None
+
 
     # Chapter metadata
 

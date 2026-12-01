@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+﻿from fastapi import FastAPI
 
 from app.config import settings
 
@@ -36,5 +36,19 @@ async def root():
     }
 app.include_router(
     graph_router,
+    prefix="/api/v1"
+)
+
+from app.api.routes.retrieval import router as retrieval_router
+
+app.include_router(
+    retrieval_router,
+    prefix="/api/v1"
+)
+
+from app.api.routes.graph_rag import router as graph_rag_router
+
+app.include_router(
+    graph_rag_router,
     prefix="/api/v1"
 )
